@@ -6,7 +6,7 @@ const postUrl = new URL("https://emdash.508.dev/posts/ai-meets-web3-reality-arch
 
 test("the feed allowlist keeps images, strike-through and code languages, and drops other classes and control characters", () => {
 	const html = prepareFeedHtml(
-		'<p class="lead">Old <del>price</del>\u0008</p>' +
+		'<p class="lead">Old <del>price</del>\u0008&#8;</p>' +
 			'<pre><code class="language-python hljs">x = 1</code></pre>' +
 			'<figure><img src="https://508.dev/a.png" alt=""><figcaption>Cap</figcaption></figure>',
 		postUrl,

@@ -13,7 +13,7 @@ function resolveAttribute(attribs: sanitizeHtml.Attributes, name: string, base: 
 // Not EmDash's site allowlist, which keeps `class`, `data-*` and iframes that feed readers strip
 // Relative URLs in a feed resolve against the reader, so they resolve against the post here
 export function prepareFeedHtml(html: string, postUrl: URL) {
-	return sanitizeHtml(html.replaceAll(xmlIllegalCharacters, ""), {
+	const sanitized = sanitizeHtml(html.replaceAll(xmlIllegalCharacters, ""), {
 		allowedTags: [...sanitizeHtml.defaults.allowedTags, "del", "img"],
 		allowedAttributes: { a: ["href"], code: ["class"], img: ["src", "alt"] },
 		allowedClasses: { code: ["language-*"] },
@@ -22,4 +22,6 @@ export function prepareFeedHtml(html: string, postUrl: URL) {
 			img: (tagName, attribs) => ({ tagName, attribs: resolveAttribute(attribs, "src", postUrl) }),
 		},
 	});
+	// The sanitizer can decode numeric character references into XML-illegal text.
+	return sanitized.replaceAll(xmlIllegalCharacters, "");
 }

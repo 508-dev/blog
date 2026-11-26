@@ -22,6 +22,10 @@ before(async () => {
     await runMigrations(db);
     const previous = structuredClone(seed);
     previous.content.posts = previous.content.posts.filter((post) => post.slug !== latestSlug);
+    for (const taxonomy of previous.taxonomies) {
+      const usedSlugs = new Set(previous.content.posts.flatMap((post) => post.taxonomies[taxonomy.name] ?? []));
+      taxonomy.terms = taxonomy.terms.filter((term) => usedSlugs.has(term.slug));
+    }
     await applySeed(db, previous, { includeContent: true });
     await db.updateTable("ec_posts").set({ title: "Edited in CMS" }).where("slug", "=", "hotwire-native-coscup").execute();
   } finally { await db.destroy(); }
@@ -72,7 +76,9 @@ test("catch-up preserves CMS posts, settings and users; retries preserve renamed
     posts: db.prepare("SELECT * FROM ec_posts ORDER BY id").all(),
     settings: db.prepare("SELECT * FROM options ORDER BY name").all(),
     users: db.prepare("SELECT * FROM users ORDER BY id").all(),
+    tags: db.prepare("SELECT slug FROM taxonomies WHERE name = 'tag' ORDER BY slug").all().map(({ slug }) => slug),
   }));
+  assert.ok(!before.tags.includes("devops") && !before.tags.includes("self-hosting"));
   const result = await importBlogPosts(seed, path, { apply: true });
   assert.deepEqual(result.imported, [latestSlug]);
   assert.equal(statSync(result.backupPath).mode & 0o777, 0o600);
@@ -83,6 +89,14 @@ test("catch-up preserves CMS posts, settings and users; retries preserve renamed
     assert.equal(post.published_at, source.data.original_date);
     assert.equal(post.original_date, source.data.original_date);
     assert.equal(post.title, source.data.title);
+    const tags = db.prepare(`
+      SELECT taxonomies.slug
+      FROM content_taxonomies
+      JOIN taxonomies ON taxonomies.translation_group = content_taxonomies.taxonomy_id
+      WHERE content_taxonomies.collection = 'posts' AND content_taxonomies.entry_id = ? AND taxonomies.name = 'tag'
+      ORDER BY taxonomies.slug
+    `).all(post.translation_group).map(({ slug }) => slug);
+    assert.deepEqual(tags, ["devops", "self-hosting"]);
     assert.deepEqual(db.prepare("SELECT * FROM ec_posts WHERE slug != ? ORDER BY id").all(latestSlug), before.posts);
     assert.deepEqual(db.prepare("SELECT * FROM options WHERE name NOT LIKE '508:blog-source:%' ORDER BY name").all(), before.settings);
     assert.deepEqual(db.prepare("SELECT * FROM users ORDER BY id").all(), before.users);
