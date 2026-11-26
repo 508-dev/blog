@@ -8,6 +8,7 @@
   },
   "scripts": {
     "seed:generate": "node scripts/generate-seed.mjs",
+    "blog:import": "node scripts/import-blog-posts.mjs",
     "submission:check": "node scripts/import-submission.mjs --check",
     "submission:import": "node scripts/import-submission.mjs",
     "submission:test": "node --test scripts/submission.test.mjs",
@@ -16,7 +17,7 @@
     "preview": "astro preview",
     "start": "node ./dist/server/entry.mjs",
     "typecheck": "astro check",
-    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\" \"scripts/**/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/node": "^11.1.5",

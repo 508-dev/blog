@@ -244,6 +244,14 @@
         {
           "slug": "coscup",
           "label": "COSCUP"
+        },
+        {
+          "slug": "self-hosting",
+          "label": "Self-Hosting"
+        },
+        {
+          "slug": "devops",
+          "label": "DevOps"
         }
       ]
     }
@@ -17756,6 +17764,789 @@
         "bylines": [
           {
             "byline": "byline-neba"
+          }
+        ]
+      },
+      {
+        "id": "post-microsoft-outage-self-hosting",
+        "slug": "microsoft-outage-self-hosting",
+        "status": "published",
+        "data": {
+          "title": "Microsoft Outage Keeping You Down? Try Self-Hosting",
+          "excerpt": "Microsoft's 10-hour outage makes the case for going on-prem and choosing data sovereignty over cloud convenience.",
+          "original_date": "2026-11-12T00:00:00.000Z",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1n6",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_key": "k1n3",
+                  "_type": "link",
+                  "href": "https://www.microsoft.com/en-us/investor/events/fy-2026/earnings-fy-2026-q2"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1n2",
+                  "text": "For ten hours now, people working at companies that use Microsoft services haven't been able to check their email. Microsoft's market cap is $3.8 trillion, and ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1n4",
+                  "text": "according to them",
+                  "marks": [
+                    "k1n3"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1n5",
+                  "text": ", up to 450 million hapless employees could be sitting at work right now playing Angry Birds on their phone while they wait for Outlook to come back. At up to $60 a seat, I'm sure their employers are thrilled with this quality of service from Microsoft.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1nh",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_key": "k1n8",
+                  "_type": "link",
+                  "href": "https://www.aboutamazon.com/news/aws/aws-service-disruptions-outage-update?trk=public_post_comment-text"
+                },
+                {
+                  "_key": "k1nb",
+                  "_type": "link",
+                  "href": "https://blog.cloudflare.com/18-november-2025-outage/?utm_campaign=newsletter-030-november&utm_medium=email"
+                },
+                {
+                  "_key": "k1ne",
+                  "_type": "link",
+                  "href": "https://controlplane.com/blog/post/cloud-outage-tracker"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1n7",
+                  "text": "Other than convenience, one of the big pitches for cloud is enterprise-scale, five-nines reliability. Why risk managing software yourself when you can instead trust the guys whose entire business model is keeping your SaaS running? A good argument, if the cloud didn't keep going down, for all sorts of silly reasons: ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1n9",
+                  "text": "DNS failure",
+                  "marks": [
+                    "k1n8"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1na",
+                  "text": " from one guy pushing an untested change, an ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nc",
+                  "text": "internal configuration error",
+                  "marks": [
+                    "k1nb"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nd",
+                  "text": ", or even just ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nf",
+                  "text": "the power going out",
+                  "marks": [
+                    "k1ne"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1ng",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1np",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_key": "k1nj",
+                  "_type": "link",
+                  "href": "https://slack.com/trust/data-management/privacy-principles"
+                },
+                {
+                  "_key": "k1nm",
+                  "_type": "link",
+                  "href": "https://unit42.paloaltonetworks.com/threat-brief-compromised-salesforce-instances/?_wpnonce=62488fb76d&lg=en&pdf=print"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1ni",
+                  "text": "In fact, most reasons for choosing the cloud are starting to look moot in 2026, especially in the age of AI, when your company data is valuable not just to Russian hackers looking to win a quick buck, but to anyone training an AI model that's hungry for high-quality, human-generated text. This new market has led to some cloud providers giving in to their worse instincts and ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nk",
+                  "text": "training AI models on customer data",
+                  "marks": [
+                    "k1nj"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nl",
+                  "text": ". Furthermore, LLMs are making hacking practically automated, leading to ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nn",
+                  "text": "catastrophic leaks of customer data",
+                  "marks": [
+                    "k1nm"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1no",
+                  "text": ". It's making less and less sense to lump your business and your customers' data alongside everyone else's in the feeding trough. Better to go solo.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1o0",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_key": "k1nr",
+                  "_type": "link",
+                  "href": "https://mattermost.com/"
+                },
+                {
+                  "_key": "k1nu",
+                  "_type": "link",
+                  "href": "https://zulip.com/"
+                },
+                {
+                  "_key": "k1nx",
+                  "_type": "link",
+                  "href": "https://nextcloud.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1nq",
+                  "text": "Luckily, the other outcome of this new AI world is that it's never been easier to go on-prem. Did you know that you don't need to trust Slack to ignore the siren call of your delicious data? You can just deploy your own instance of ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1ns",
+                  "text": "Mattermost",
+                  "marks": [
+                    "k1nr"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nt",
+                  "text": " or ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nv",
+                  "text": "Zulip",
+                  "marks": [
+                    "k1nu"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nw",
+                  "text": "! Worried about Microsoft going down again? Why not instead have ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1ny",
+                  "text": "Nextcloud",
+                  "marks": [
+                    "k1nx"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1nz",
+                  "text": " running on a server in the same building as your employees? At least then you don't need to worry about power outages in places on the other side of the world, just the ones at home that would have prevented you from working anyway.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1o2",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1o1",
+                  "text": "Another bonus for these services is that you don't need to pay per-seat costs, which for small businesses means no more trying to get around cloud blocks on account sharing to save a couple bucks, and for large businesses means saving potentially tens of thousands a year (if not more). On-prem and self-hosted server costs do scale with seats, but stepwise: the same server or VPS will happily host 10 or 100 seats without a hiccup, and when you get to 1,000, just move things to a bigger server, and now you're good for the next ten thousand seats!",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1oa",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_key": "k1o4",
+                  "_type": "link",
+                  "href": "https://elest.io/"
+                },
+                {
+                  "_key": "k1o7",
+                  "_type": "link",
+                  "href": "https://www.pikapods.com"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1o3",
+                  "text": "Worried about the IT cost of managing on-prem or self-hosted services? Never fear! That market has been more than covered with managed hosting providers all competing for margin, meaning for very reasonable pricing, you can get two-click deployment of a Salesforce replacement, and get DNS setup, backups, and even support with it. Examples include ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1o5",
+                  "text": "Elestio",
+                  "marks": [
+                    "k1o4"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1o6",
+                  "text": " (who we use) or ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1o8",
+                  "text": "PikaPods",
+                  "marks": [
+                    "k1o7"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1o9",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1or",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_key": "k1oc",
+                  "_type": "link",
+                  "href": "https://508.dev/pricing"
+                },
+                {
+                  "_key": "k1of",
+                  "_type": "link",
+                  "href": "https://github.com/508-dev/erp_rules"
+                },
+                {
+                  "_key": "k1oi",
+                  "_type": "link",
+                  "href": "https://github.com/508-dev/books_assistant"
+                },
+                {
+                  "_key": "k1ol",
+                  "_type": "link",
+                  "href": "https://github.com/508-dev/books_health"
+                },
+                {
+                  "_key": "k1oo",
+                  "_type": "link",
+                  "href": "https://github.com/508-dev/referral_fee"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1ob",
+                  "text": "At the co-op, we've spent the last six years building out on open-source self-hosted SaaS. This is especially useful for us since not every member is always revenue-generating, so per-seat costs could easily eat up the ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1od",
+                  "text": "small margin",
+                  "marks": [
+                    "k1oc"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1oe",
+                  "text": " we have on our services. Another huge upside to this has been that we can easily customize the software to our needs: we can clone down the entire codebase, throw Claude at it, and then deploy our patches ourselves, tuning our software to exactly our needs. This has led to, for example, custom ERPNext modules, such as ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1og",
+                  "text": "erp_rules",
+                  "marks": [
+                    "k1of"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1oh",
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1oj",
+                  "text": "books_assistant",
+                  "marks": [
+                    "k1oi"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1ok",
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1om",
+                  "text": "books_health",
+                  "marks": [
+                    "k1ol"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1on",
+                  "text": ", and ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1op",
+                  "text": "referral_fee",
+                  "marks": [
+                    "k1oo"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1oq",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1ot",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1os",
+                  "text": "Other services we use:",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1p0",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1ou",
+                  "_type": "link",
+                  "href": "https://nextcloud.com/"
+                },
+                {
+                  "_key": "k1ox",
+                  "_type": "link",
+                  "href": "https://migadu.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1ov",
+                  "text": "Nextcloud",
+                  "marks": [
+                    "k1ou"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1ow",
+                  "text": ", replacing Google / Microsoft Calendar, Drive, Docs, Spreadsheets, and Mail (we use ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1oy",
+                  "text": "Migadu",
+                  "marks": [
+                    "k1ox"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1oz",
+                  "text": " as our mail provider)",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1p4",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1p1",
+                  "_type": "link",
+                  "href": "https://frappe.io/erpnext"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1p2",
+                  "text": "ERPNext",
+                  "marks": [
+                    "k1p1"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1p3",
+                  "text": ", replacing QuickBooks",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1p8",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1p5",
+                  "_type": "link",
+                  "href": "https://www.espocrm.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1p6",
+                  "text": "EspoCRM",
+                  "marks": [
+                    "k1p5"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1p7",
+                  "text": ", replacing Salesforce",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1pc",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1p9",
+                  "_type": "link",
+                  "href": "https://www.getoutline.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1pa",
+                  "text": "Outline",
+                  "marks": [
+                    "k1p9"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1pb",
+                  "text": ", replacing Notion",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1pg",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1pd",
+                  "_type": "link",
+                  "href": "http://cal.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1pe",
+                  "text": "cal.com",
+                  "marks": [
+                    "k1pd"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1pf",
+                  "text": ", replacing Calendly",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1pk",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1ph",
+                  "_type": "link",
+                  "href": "http://openproject.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1pi",
+                  "text": "OpenProject",
+                  "marks": [
+                    "k1ph"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1pj",
+                  "text": ", replacing Linear / Jira",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1po",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1pl",
+                  "_type": "link",
+                  "href": "https://vaultwarden.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1pm",
+                  "text": "Vaultwarden",
+                  "marks": [
+                    "k1pl"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1pn",
+                  "text": ", replacing Bitwarden / 1Password",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1ps",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1pp",
+                  "_type": "link",
+                  "href": "http://docuseal.com/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1pq",
+                  "text": "DocuSeal",
+                  "marks": [
+                    "k1pp"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1pr",
+                  "text": ", replacing DocuSign",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1pw",
+              "style": "normal",
+              "listItem": "bullet",
+              "level": 1,
+              "markDefs": [
+                {
+                  "_key": "k1pt",
+                  "_type": "link",
+                  "href": "https://coolify.io/"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1pu",
+                  "text": "Coolify",
+                  "marks": [
+                    "k1pt"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1pv",
+                  "text": ", replacing Heroku / AWS / Google Cloud / Vercel / Netlify / Cloudflare Workers",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1py",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1px",
+                  "text": "At about 100 engineers in our co-op, it would cost us something like $9,000/month to maintain seats for everyone in all of our SaaS, if we didn't self-host. As it stands, we currently pay about 100/month for various VPSes and managed hosting providers, and that will probably go down when we switch entirely to self-managed VPSes.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k1q3",
+              "style": "normal",
+              "markDefs": [
+                {
+                  "_key": "k1q0",
+                  "_type": "link",
+                  "href": "https://blog.451alliance.com/data-sovereignty-and-egress-charges-reshape-migration-strategies-2"
+                }
+              ],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k1pz",
+                  "text": "In a survey of 320 companies, ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1q1",
+                  "text": "32% said they were moving to on-prem",
+                  "marks": [
+                    "k1q0"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k1q2",
+                  "text": ". If you're considering it too or have made the jump yourself, I'd love to chat and trade notes! Email me at caleb at this domain.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "taxonomies": {
+          "category": [],
+          "tag": [
+            "self-hosting",
+            "devops"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "byline-caleb-rogers"
           }
         ]
       }
