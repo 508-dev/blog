@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 
+import { MIGRATION_NAMES } from "emdash/db";
+
 const databasePath = process.env.DATABASE_PATH || "/data/data.db";
 if (existsSync(databasePath)) await backupIfNeeded(databasePath);
 
@@ -14,15 +16,16 @@ async function backupIfNeeded(databasePath) {
 			.get();
 		if (!migrations) return;
 
-		const applied = database
-			.prepare("SELECT name FROM _emdash_migrations WHERE name IN (?, ?)")
-			.all("090_redirect_enable_loop_guard", "091_redirect_artifacts");
-		if (applied.length === 2) return;
+		const applied = new Set(database.prepare("SELECT name FROM _emdash_migrations").all().map(row => row.name));
+		if ([...applied].some(name => !MIGRATION_NAMES.includes(name))) {
+			throw new Error("The database has migrations this EmDash version does not recognize");
+		}
+		if (MIGRATION_NAMES.every(name => applied.has(name))) return;
 
 		const backupDirectory = join(dirname(databasePath), "backups");
 		process.umask(0o077);
 		mkdirSync(backupDirectory, { recursive: true, mode: 0o700 });
-		const backupPath = join(backupDirectory, `emdash-pre-1.1-${Date.now()}-${randomUUID()}.db`);
+		const backupPath = join(backupDirectory, `emdash-pre-migration-${Date.now()}-${randomUUID()}.db`);
 		try {
 			await backup(database, backupPath);
 			const snapshot = new DatabaseSync(backupPath);
