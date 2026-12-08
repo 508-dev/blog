@@ -18,7 +18,15 @@ function readPost(filename) {
   if (!meta.title || !meta.slug || !author || !meta.date) {
     throw new Error(`Missing title, slug, author, or date: ${filename}`);
   }
-  return { filename, meta, author, body: match[2] };
+  let body = match[2];
+  if (meta.slug === "microsoft-outage-self-hosting") {
+    // The article describes the self-hosted Vaultwarden project.
+    body = body.replace(
+      "[Vaultwarden](https://vaultwarden.com/)",
+      "[Vaultwarden](https://github.com/dani-garcia/vaultwarden)",
+    );
+  }
+  return { filename, meta, author, body };
 }
 
 const posts = filenames.map(readPost).sort((a, b) =>
