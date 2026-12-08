@@ -58,7 +58,7 @@ const seed = {
   settings: {
     title: "508.dev Blog",
     tagline: "Ideas and updates from the 508.dev co-op",
-    url: "https://emdash.508.dev",
+    url: "https://blog.508.dev",
   },
   collections: [{
     slug: "posts",
