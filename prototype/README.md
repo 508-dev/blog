@@ -1,6 +1,6 @@
 # 508.dev EmDash preview
 
-This is an isolated CMS prototype for the 508.dev blog. The current Hugo site and GitHub Pages deployment remain active. The preview contains all 16 Hugo posts, including their original slugs, author credits, tags, categories, publication dates, and referenced static images. It uses EmDash 1.1.0 on Astro, with drafts, revisions, scheduling, search, and RSS.
+This is an isolated CMS prototype for the 508.dev blog. The current Hugo site and GitHub Pages deployment remain active. The bootstrap seed contains all 17 Hugo posts on `main`, including their original slugs, author credits, tags, categories, publication dates, and referenced static images. Existing preview databases need the explicit catch-up import below. It uses EmDash 1.1.0 on Astro, with drafts, revisions, scheduling, search, and full-text RSS.
 
 ## Local development
 
@@ -18,7 +18,42 @@ corepack pnpm exec emdash seed seed/seed.json --database ./data.db
 ASTRO_TELEMETRY_DISABLED=1 corepack pnpm dev
 ```
 
-Open `http://localhost:4321/_emdash/admin` to create the first administrator. The local database, uploads, and `.env` are ignored by Git. `corepack pnpm seed:generate` regenerates the bootstrap seed from every Markdown post in `../content/posts/`. The one-time import script extracts only the content, authors, and taxonomy terms from that seed.
+Open `http://localhost:4321/_emdash/admin` to create the first administrator. The local database, uploads, and `.env` are ignored by Git. `corepack pnpm seed:generate` regenerates the bootstrap seed from every Markdown post in `../content/posts/`. New databases use this seed; existing databases use the explicit catch-up import below.
+
+## Refresh an existing preview with newer blog posts
+
+After deploying this prototype revision, open the application container terminal
+in `/app/prototype` and preview the catch-up import:
+
+```sh
+node scripts/import-blog-posts.mjs
+```
+
+Confirm the `missing` list, then run `node scripts/import-blog-posts.mjs --apply`.
+The script uses `DATABASE_PATH`; locally, use `--database ./your-preview.db` to
+select an already initialized database. It backs up SQLite, then imports only
+missing posts, their bylines and taxonomy terms in one transaction. Published
+Hugo articles retain their original publication dates; source drafts remain
+drafts. Existing CMS posts (including trash), settings, users and navigation are
+preserved. Receipts prevent newly imported posts from being recreated after a
+CMS slug rename. Repeated runs are safe, and a failed transaction rolls back.
+The script refuses missing databases and mismatched migration versions.
+
+This replaces the older fixed-count import commands below for routine catch-up.
+For later source updates, regenerate and commit the seed, deploy the reviewed
+revision, and explicitly run this importer again. It does not synchronize edits
+back into existing CMS posts or run automatically on deployment.
+
+## RSS
+
+`/rss.xml` includes full sanitized post HTML in `content:encoded`, excerpts in
+`description`, tags as categories, and public bylines as `dc:creator`. Pages
+advertise it with RSS autodiscovery. Feed links and GUIDs keep EmDash's slashless
+URLs; Hugo subscribers can see articles once more after a future cutover because
+Hugo's GUIDs have trailing slashes. Hugo remains the public site for now.
+
+Run `corepack pnpm test` to cover the feed, authentication and import scripts;
+`corepack pnpm typecheck` and `corepack pnpm build` verify the Astro app.
 
 ## 508 SSO through Authentik
 
@@ -50,7 +85,7 @@ Before starting a public deployment, restrict the preview hostname with Cloudfla
 
 The EmDash 1.1.0 upgrade adds migrations `090_redirect_enable_loop_guard` and `091_redirect_artifacts`. Stop the old Coolify app and wait for its container to exit before deploying this upgrade, so it cannot write to SQLite after the backup. Before the upgraded server starts, the entrypoint makes a consistent SQLite backup in `/data/backups` if either migration is pending and checks its integrity. Preserve that backup with the volume until the upgraded site and editor are verified. The entrypoint stops if the backup fails; it leaves existing database content untouched. To roll back after a migration, stop all database users, move `/data/data.db` and any `data.db-journal`, `data.db-wal`, and `data.db-shm` files aside, then copy the standalone pre-upgrade backup to `/data/data.db` and start the matching older application version. Restoring that snapshot discards edits made after it was taken.
 
-For an existing preview database, run `node scripts/import-remaining-posts.mjs` once inside the deployed container after updating its image. The script imports the original 15 posts even when the seed contains newer articles. It makes a consistent SQLite backup under `/data/backups`, applies only posts, bylines, and taxonomy terms with `--on-conflict skip`, aligns the imported posts' internal publication timestamps with their original dates, and writes `/data/.all-posts-imported-v1` only after successful verification. It leaves the administrator, existing post content, site settings, and navigation in place. Back up `/data/backups` with the rest of `/data` until the import is verified. If an import fails after seeding starts, stop the app, restore the backup named in `/data/.all-posts-import-pending-v1`, remove that pending file, and rerun; do not overwrite a live SQLite database. If you restore a pre-import database after a successful run, remove `/data/.all-posts-imported-v1` after checking the restored database, then rerun. The full migration still needs a URL comparison before switching `blog.508.dev`.
+Older deployments used `node scripts/import-remaining-posts.mjs` with the original migration seed. Use `import-blog-posts.mjs` above for the refreshed seed; the older fixed-count script remains for historical recovery only. It imports the original 15 posts. It makes a consistent SQLite backup under `/data/backups`, applies only posts, bylines, and taxonomy terms with `--on-conflict skip`, aligns the imported posts' internal publication timestamps with their original dates, and writes `/data/.all-posts-imported-v1` only after successful verification. It leaves the administrator, existing post content, site settings, and navigation in place. Back up `/data/backups` with the rest of `/data` until the import is verified. If an import fails after seeding starts, stop the app, restore the backup named in `/data/.all-posts-import-pending-v1`, remove that pending file, and rerun; do not overwrite a live SQLite database. If you restore a pre-import database after a successful run, remove `/data/.all-posts-imported-v1` after checking the restored database, then rerun. The full migration still needs a URL comparison before switching `blog.508.dev`.
 
 EmDash serves `/sitemap.xml` as a sitemap index, with post URLs in `/sitemap-posts.xml`. For the public cutover, set `EMDASH_CANONICAL_SITE_URL=https://blog.508.dev` at runtime. The entrypoint updates the existing database's `site:url` setting from `https://emdash.508.dev` to that address once, and refuses to overwrite any unexpected value. Keep `EMDASH_SITE_URL=https://emdash.508.dev` while the administrator's passkey is registered to that host; continue editing at `https://emdash.508.dev/_emdash/admin`. The preview host stays `noindex`. Verify the public canonical links, RSS feed, and both sitemap files use `blog.508.dev` after deployment. Legacy Hugo `/tags/<slug>/` and `/categories/<slug>/` URLs redirect to EmDash's singular taxonomy routes. The old `/index.xml`, `/posts/index.xml`, and taxonomy feeds redirect to the global `/rss.xml` feed; subscribers to a taxonomy feed will receive all posts. The old taxonomy indexes and empty collections page redirect to `/posts`.
 

@@ -1,10 +1,12 @@
-name: Check Markdown submissions
+name: Check EmDash prototype
 
 on:
   pull_request:
     paths:
       - 'submissions/**'
       - 'prototype/scripts/**'
+      - 'prototype/src/**'
+      - 'prototype/seed/**'
       - 'prototype/package.json'
       - 'prototype/pnpm-lock.yaml'
       - 'prototype/pnpm-workspace.yaml'
@@ -32,4 +34,6 @@ jobs:
       - run: corepack enable
       - run: corepack pnpm install --frozen-lockfile
       - run: corepack pnpm submission:check
-      - run: corepack pnpm submission:test
+      - run: corepack pnpm test
+      - run: corepack pnpm typecheck
+      - run: corepack pnpm build
