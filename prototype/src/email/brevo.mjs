@@ -8,8 +8,9 @@ export function createPlugin() {
 
 	const transport = nodemailer.createTransport({
 		host: "smtp-relay.brevo.com",
-		port: 465,
-		secure: true,
+		port: 587,
+		secure: false,
+		requireTLS: true,
 		tls: { minVersion: "TLSv1.2" },
 		auth: { user, pass },
 		connectionTimeout: 10000,
