@@ -23,10 +23,16 @@ function validTransaction(value: unknown): value is LoginTransaction {
 export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 	if (!locals.emdash?.db || !session) return new Response("Login unavailable", { status: 503 });
 	const transaction = await session.get("authentik-login");
-	session.delete("authentik-login");
-	if (!validTransaction(transaction)) {
-		return redirect("/_emdash/admin/login?error=authentik_state");
+	const callbackState = new URL(request.url).searchParams.get("state");
+	if (!validTransaction(transaction) || transaction.state !== callbackState) {
+		const query = new URLSearchParams({
+			error: "authentik_state",
+			message: "This sign-in request expired or belongs to another browser tab. Choose Sign in with 508 SSO to start again.",
+		});
+		return redirect(`/_emdash/admin/login?${query}`);
 	}
+	// A callback from an older tab must leave the current login attempt usable.
+	session.delete("authentik-login");
 	try {
 		const settings = getAuthentikSettings();
 		const config = await getOidcConfig(settings);

@@ -21,11 +21,19 @@ function validTransaction(value: unknown): value is LoginTransaction {
 export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 	if (!locals.emdash?.db || !session) return new Response("Login unavailable", { status: 503 });
 	const transaction = await session.get("github-admin-login");
+	const callbackState = new URL(request.url).searchParams.get("state");
+	if (!validTransaction(transaction) || transaction.state !== callbackState) {
+		const query = new URLSearchParams({
+			error: "github_admin_state",
+			message: "This sign-in request expired or belongs to another browser tab. Choose Sign in with GitHub to start again.",
+		});
+		return redirect(`/_emdash/admin/login?${query}`);
+	}
+	// A callback from an older tab must leave the current login attempt usable.
 	session.delete("github-admin-login");
-	if (!validTransaction(transaction)) return redirect("/_emdash/admin/login?error=github_admin_state");
 	try {
 		const callback = new URL(request.url);
-		if (callback.searchParams.get("state") !== transaction.state || callback.searchParams.has("error")) {
+		if (callback.searchParams.has("error")) {
 			throw new Error("GitHub OAuth callback rejected");
 		}
 		const code = callback.searchParams.get("code");
