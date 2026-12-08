@@ -8,6 +8,8 @@ import { Kysely } from "kysely";
 import { createDialect } from "emdash/db/sqlite";
 import { runMigrations } from "emdash/db";
 import { applySeed } from "emdash/seed";
+import { importer } from "../src/submissions/descriptor.mjs";
+import { createPlugin } from "../src/submissions/plugin.mjs";
 import { importSubmission } from "./import-submission.mjs";
 import { readSubmission } from "./lib/submission.mjs";
 
@@ -202,4 +204,29 @@ test("incompatible migrations and receipts pointing at missing posts fail closed
   await assert.rejects(importSubmission(submission(), path, { apply: true }), /post is missing/);
   query(path, (db) => db.exec("DELETE FROM _emdash_migrations WHERE name = '091_redirect_artifacts'"));
   await assert.rejects(importSubmission(submission(), path, { apply: true }), /migrations do not match/);
+});
+
+test("the admin importer stays registered with an empty queue and an imported sample stays a draft", async () => {
+  const submissions = join(scratch, "queue");
+  mkdirSync(submissions);
+  writeFileSync(join(submissions, "_template.md"), template);
+  writeFileSync(join(submissions, "README.md"), "Submission instructions.");
+  const path = database();
+  const plugin = createPlugin({ ...importer.options, submissions, staticDirectory, database: path });
+  assert.ok(plugin.admin.pages.some((page) => page.label === "Import Markdown" && page.path === "/queue"));
+  assert.equal(plugin.routes.queue.permission, "import:execute");
+  assert.equal(plugin.routes.import.permission, "import:execute");
+  assert.deepEqual(plugin.routes.import.methods, ["POST"]);
+  const queue = () => plugin.routes.queue.handler({});
+  const apply = (slug) => plugin.routes.import.handler({ input: { slug } });
+  assert.deepEqual(await queue(), []);
+  await assert.rejects(apply("_template"));
+  await assert.rejects(apply("absent"));
+  copyFileSync(new URL("../../submissions/examples/hello-508.md", import.meta.url), join(submissions, "hello-508.md"));
+  assert.equal((await queue())[0].status, "ready");
+  const result = await apply("hello-508");
+  assert.equal(result.status, "imported");
+  assert.equal((await queue())[0].status, "already-imported");
+  assert.equal((await apply("hello-508")).id, result.id);
+  assert.equal(query(path, (db) => db.prepare("SELECT status FROM ec_posts WHERE id = ?").get(result.id).status), "draft");
 });

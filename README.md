@@ -6,7 +6,7 @@
 
 ## Publish a post
 
-Editors can [sign in to EmDash](https://blog.508.dev/_emdash/admin) to edit, preview, and publish on [blog.508.dev](https://blog.508.dev). Contributors can [submit Markdown through a GitHub PR](submissions/README.md). An editor imports an approved submission as a draft after merge.
+Editors can [sign in to EmDash](https://blog.508.dev/_emdash/admin) to edit, preview, and publish on [blog.508.dev](https://blog.508.dev). Contributors can [submit Markdown through a GitHub PR](submissions/README.md). After merge and deployment, an admin can [import the Markdown as a draft](https://blog.508.dev/_emdash/admin/plugins/markdown-submissions/queue).
 
 ## Deployment
 

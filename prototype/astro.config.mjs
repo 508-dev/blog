@@ -7,6 +7,8 @@ import { sqlite } from "emdash/db";
 import { authentik } from "./src/auth/authentik/provider.mjs";
 import { githubAdmins } from "./src/auth/github-admin/provider.mjs";
 
+import { importer } from "./src/submissions/descriptor.mjs";
+
 export default defineConfig({
 	output: "server",
 	session: {
@@ -25,6 +27,7 @@ export default defineConfig({
 		react(),
 		emdash({
 			fonts: false,
+			plugins: [importer],
 			authProviders: [authentik(), githubAdmins()],
 			database: sqlite({ url: `file:${process.env.DATABASE_PATH || "./data.db"}` }),
 			storage: local({
