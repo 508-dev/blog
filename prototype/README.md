@@ -55,6 +55,10 @@ Hugo's GUIDs have trailing slashes. Hugo remains the public site for now.
 Run `corepack pnpm test` to cover the feed, authentication and import scripts;
 `corepack pnpm typecheck` and `corepack pnpm build` verify the Astro app.
 
+## Email sign-in
+
+The blog sends magic links through Brevo over TLS. Set `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, and the verified sender `BREVO_FROM_EMAIL` as runtime variables in Coolify. Restart the app after changing them. The Brevo plugin registers its delivery hook when all three settings are present.
+
 ## 508 SSO through Authentik
 
 The EmDash admin has an additive Authentik OIDC login provider. Passkey login remains available. Create an OAuth2/OIDC application in Authentik with the exact redirect URI `https://emdash.508.dev/_emdash/api/auth/authentik/callback` and a signing key. Give the provider `openid`, `email`, and `profile` scope mappings. The `profile` mapping must return group names in the `groups` claim at the UserInfo endpoint. The `email` mapping must return the user's current `@508.dev` address. See [Authentik's scope mapping guide](https://docs.goauthentik.io/add-secure-apps/providers/property-mappings/). Ensure EmDash can reach Authentik's discovery, JWKS, token, and UserInfo endpoints without an interactive Cloudflare challenge.
