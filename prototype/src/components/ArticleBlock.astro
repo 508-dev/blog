@@ -1,0 +1,16 @@
+---
+import type { ComponentProps } from "astro/types";
+import { emdashComponents } from "emdash/ui";
+
+const Block = emdashComponents.block;
+
+type Props = ComponentProps<typeof Block> & {
+	node: { hugoHeadingId?: string; oldTocId?: string };
+};
+const { node } = Astro.props;
+const id = typeof node.hugoHeadingId === "string" ? node.hugoHeadingId : undefined;
+const blockProps = { ...Astro.props, id };
+const oldId = typeof node.oldTocId === "string" ? node.oldTocId : undefined;
+---
+
+<Block {...blockProps}>{oldId && oldId !== id && <span id={oldId} />}<slot /></Block>
