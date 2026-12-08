@@ -33,3 +33,11 @@ test("Hugo section links survive punctuation and repeated headings", () => {
 	assert.deepEqual(blocks.map((block) => block.hugoHeadingId), ["-further-reading", "-further-reading-1", "rails--cloud"]);
 	assert.deepEqual(blocks.map((block) => block.oldTocId), ["heading-0", "heading-1", "heading-2"]);
 });
+
+test("a Hugo heading ID takes precedence over a colliding preview alias", () => {
+	const blocks = withHugoHeadings(["Heading 1", "Second"].map((text) => ({
+		_type: "block", style: "h2", children: [{ _type: "span", text }],
+	})));
+	assert.deepEqual(blocks.map((block) => block.hugoHeadingId), ["heading-1", "second"]);
+	assert.deepEqual(blocks.map((block) => block.oldTocId), ["heading-0", undefined]);
+});
