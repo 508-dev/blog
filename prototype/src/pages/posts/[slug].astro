@@ -1,6 +1,7 @@
 ---
 import {
 	getEmDashEntry,
+	getEditMeta,
 	getEmDashCollection,
 	getTermsForEntries,
 	getSeoMeta,
@@ -9,6 +10,8 @@ import {
 } from "emdash";
 import { Image, PortableText, WidgetArea } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
+import ArticleBlock from "../../components/ArticleBlock.astro";
+import { withHugoHeadings } from "../../utils/hugo-headings";
 import PostCard from "../../components/PostCard.astro";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
@@ -70,6 +73,9 @@ const seo = getSeoMeta(post, {
 const bylines = post.data.bylines ?? [];
 
 // Get reading time
+const content = post.data.content;
+// Keep the edit proxy intact for EmDash’s inline editor.
+const articleContent = content && !getEditMeta(content) ? withHugoHeadings(content) : content;
 const readingTime = getReadingTime(post.data.content);
 
 // This post's tags are already hydrated onto the entry by getEmDashEntry —
@@ -234,7 +240,7 @@ const publishDate =
 				</header>
 
 				<div class="article-content" {...post.edit.content}>
-					<PortableText value={post.data.content} />
+					<PortableText value={articleContent} components={{ block: ArticleBlock }} />
 				</div>
 
 			</div>

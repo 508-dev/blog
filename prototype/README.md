@@ -55,3 +55,20 @@ For an existing preview database, run `node scripts/import-remaining-posts.mjs` 
 EmDash serves `/sitemap.xml` as a sitemap index, with post URLs in `/sitemap-posts.xml`. For the public cutover, set `EMDASH_CANONICAL_SITE_URL=https://blog.508.dev` at runtime. The entrypoint updates the existing database's `site:url` setting from `https://emdash.508.dev` to that address once, and refuses to overwrite any unexpected value. Keep `EMDASH_SITE_URL=https://emdash.508.dev` while the administrator's passkey is registered to that host; continue editing at `https://emdash.508.dev/_emdash/admin`. The preview host stays `noindex`. Verify the public canonical links, RSS feed, and both sitemap files use `blog.508.dev` after deployment. Legacy Hugo `/tags/<slug>/` and `/categories/<slug>/` URLs redirect to EmDash's singular taxonomy routes. The old `/index.xml`, `/posts/index.xml`, and taxonomy feeds redirect to the global `/rss.xml` feed; subscribers to a taxonomy feed will receive all posts. The old taxonomy indexes and empty collections page redirect to `/posts`.
 
 To add the Hotwire Native article from blog PR #24 to an existing preview, deploy the updated image, then run `node scripts/import-hotwire-post.mjs` once in the application container. It backs up the live database, imports only `hotwire-native-coscup` with its byline and terms, verifies existing posts remain unchanged, and records `/data/.hotwire-post-imported-v1`. If the import fails, stop the app and restore the backup named in `/data/.hotwire-post-import-pending-v1` before retrying. A restored pre-import database needs its import marker removed after checking the database. The article's Hugo YouTube shortcode becomes an EmDash video embed.
+
+### Verify the Hugo archive before moving public traffic
+
+Keep the GitHub Pages deployment for the old Hugo site at `https://blog-old.508.dev`.
+EmDash serves the article pages and images on `blog.508.dev`. Its permanent
+redirects cover Hugo directory indexes, paginated archives, category and tag
+pages, and feed subscriptions. Numbered list pages go to the matching archive.
+Existing article section bookmarks use Hugo's heading IDs. Original
+`/posts/<slug>/index.md` downloads and Hugo theme files come from the Pages
+archive so they retain their original formats.
+
+Before switching the public hostname, compare the Hugo sitemap's published post
+slugs with EmDash's `/sitemap-posts.xml`. Check the newest article on the live
+EmDash instance and confirm the archive serves a real Markdown download and
+Hugo stylesheet. After switching, follow a legacy article, taxonomy, feed and
+Markdown URL from `blog.508.dev` through to its final response. Keep
+`emdash.508.dev` available for existing passkeys and OAuth callbacks.
