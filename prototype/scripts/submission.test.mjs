@@ -97,9 +97,12 @@ test("supported link targets pass and unsafe schemes fail before draft creation"
     const blocks = submission(`${template}\n[Link](${href})\n`).seed.content.posts[0].data.content;
     assert.ok(blocks.at(-1).markDefs.some((mark) => mark.href === href));
   }
-  for (const href of ["javascript:alert", "JaVaScRiPt:alert", "data:text/html,test", "vbscript:test", "//example.com", "/\\example.com", "java\tscript:alert"]) {
+  for (const href of ["javascript:alert", "JaVaScRiPt:alert", "data:text/html,test", "vbscript:test", "//example.com", "/\\example.com"]) {
     assert.throws(() => submission(`${template}\n[Link](${href})\n`), /link target/i);
   }
+  // CommonMark in 1.7 leaves a destination containing a literal tab as plain text.
+  const literal = submission(`${template}\n[Link](java\tscript:alert)\n`).seed.content.posts[0].data.content.at(-1);
+  assert.deepEqual(literal.markDefs, []);
   const nestedBlock = { _type: "table", rows: [{ cells: [{ markDefs: [{ _type: "link", href: "javascript:alert" }] }] }] };
   assert.throws(() => submission(`${template}\n<!--ec:block ${JSON.stringify(nestedBlock)} -->\n`), /Unsupported link target/);
 });
