@@ -5,7 +5,7 @@ const entry = (path) => fileURLToPath(new URL(path, import.meta.url));
 export function githubAdmins() {
 	return {
 		id: "github-admin",
-		label: "GitHub (508 Admins)",
+		label: "GitHub",
 		adminEntry: entry("./admin.tsx"),
 		routes: [
 			{ pattern: "/_emdash/api/auth/github-admin/login", entrypoint: entry("./login.ts") },
