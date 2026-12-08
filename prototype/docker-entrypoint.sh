@@ -27,7 +27,8 @@ if [ ! -e "$DATABASE_PATH" ]; then
   ./node_modules/.bin/emdash seed seed/seed.json --database "$DATABASE_PATH"
 fi
 
-node scripts/backup-before-emdash-1-1.mjs
+mkdir -p -m 700 "$(dirname "$DATABASE_PATH")/sessions"
+node scripts/backup-before-migrations.mjs
 node scripts/sync-canonical-site-url.mjs
 
 exec node dist/server/entry.mjs

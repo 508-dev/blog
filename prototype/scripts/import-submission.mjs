@@ -81,6 +81,13 @@ export async function importSubmission(submission, databasePath, { apply = false
   }
 }
 
+export function listSubmissionFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md") && entry.name !== "README.md" && !entry.name.startsWith("_"))
+    .map((entry) => entry.name)
+    .sort();
+}
+
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -94,7 +101,7 @@ async function main() {
   const staticDirectory = resolve(project, "../static");
   if (values.check) {
     if (positionals.length || values.apply || values.database) throw new Error("--check takes no slug, --apply, or --database");
-    const files = readdirSync(directory).filter((name) => name.endsWith(".md") && name !== "README.md" && !name.startsWith("_"));
+    const files = listSubmissionFiles(directory);
     for (const name of files) {
       try { readSubmission(join(directory, name), staticDirectory); }
       catch (error) { throw new Error(`${name}: ${error.message}`, { cause: error }); }

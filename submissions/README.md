@@ -42,8 +42,15 @@ corepack pnpm submission:check
 ## For maintainers
 
 After merging, deploy the reviewed `main` revision so its Markdown and static
-images are available in the application container. Open Coolify's terminal for
-that container; its working directory is `/app/prototype`. Preview one import:
+images are available in the application container. In the EmDash sidebar,
+open [Import Markdown](https://blog.508.dev/_emdash/admin/plugins/markdown-submissions/queue)
+and select **Import as draft** for the post. This page is always available.
+When the queue is empty it shows **No posts to import**. Imported files show
+**Already imported** with a link to the CMS entry. See the [example post](examples/hello-508.md)
+for a working sample. Only top-level post files enter the queue.
+
+Admins who prefer the CLI can preview one import in the Coolify application
+container, from `/app/prototype`:
 
 ```sh
 node scripts/import-submission.mjs hello-508
