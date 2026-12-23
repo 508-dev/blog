@@ -20,7 +20,7 @@ function PostboxPanel({ entry }: { entry: { id: string } }) {
       if (!response.ok || !result.success) {
         throw new Error(result.error?.message || "Could not share this post with Postbox.");
       }
-      if (tab) tab.location.replace(result.data.url);
+      if (tab && !tab.closed) tab.location.replace(result.data.url);
       else setLink(result.data.url);
     } catch (err) {
       tab?.close();

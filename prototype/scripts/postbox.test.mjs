@@ -40,8 +40,9 @@ test("only shared snapshots are readable and publication follows the saved post 
   assert.deepEqual(await get().json(), {
     id: "entry", title: "Saved", summary: "Brief", url: "https://blog.508.dev/posts/new", live: false,
   });
-  db.exec(`UPDATE revisions SET data = '{"title":"Private changes"}';
-    UPDATE ec_posts SET status='published', slug='final'`);
+  db.exec(`UPDATE revisions SET data = '{"title":"Private changes","_slug":"private-slug"}'`);
+  assert.equal((await get().json()).url, "https://blog.508.dev/posts/new");
+  db.exec("UPDATE ec_posts SET status='published', slug='final'");
   assert.deepEqual(await get().json(), {
     id: "entry", title: "Saved", summary: "Brief", url: "https://blog.508.dev/posts/final", live: true,
   });

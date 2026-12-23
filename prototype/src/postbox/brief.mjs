@@ -31,12 +31,12 @@ export function shareBrief(id, database = process.env.DATABASE_PATH || "data.db"
   if (!validId(id)) return false;
   const db = new DatabaseSync(database);
   try {
-    db.exec("BEGIN IMMEDIATE");
+    db.exec("PRAGMA busy_timeout = 1000; BEGIN IMMEDIATE");
     const post = article(db, id);
     if (!post?.title) return false;
     db.prepare(`INSERT INTO options (name, value) VALUES (?, ?)
       ON CONFLICT(name) DO UPDATE SET value = excluded.value`)
-      .run(key(id), JSON.stringify({ title: post.title, summary: post.summary }));
+      .run(key(id), JSON.stringify({ title: post.title, summary: post.summary, url: post.url }));
     db.exec("COMMIT");
     return true;
   } finally {
@@ -60,8 +60,9 @@ export function readBrief(request, id, database = process.env.DATABASE_PATH || "
     if (!saved) return missing();
     const post = article(db, id);
     if (!post) return missing();
-    const { title, summary } = JSON.parse(saved.value);
-    return Response.json({ id, title, summary, url: post.url, live: post.live }, { headers });
+    const { title, summary, url } = JSON.parse(saved.value);
+    if (!post.live && !url) return missing();
+    return Response.json({ id, title, summary, url: post.live ? post.url : url, live: post.live }, { headers });
   } finally {
     db.close();
   }
