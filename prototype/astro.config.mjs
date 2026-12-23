@@ -8,6 +8,7 @@ import { authentik } from "./src/auth/authentik/provider.mjs";
 import { githubAdmins } from "./src/auth/github-admin/provider.mjs";
 
 import { importer } from "./src/submissions/descriptor.mjs";
+import { postbox } from "./src/postbox/descriptor.mjs";
 
 export default defineConfig({
 	output: "server",
@@ -27,7 +28,7 @@ export default defineConfig({
 		react(),
 		emdash({
 			fonts: false,
-			plugins: [importer],
+			plugins: [importer, postbox],
 			authProviders: [authentik(), githubAdmins()],
 			database: sqlite({ url: `file:${process.env.DATABASE_PATH || "./data.db"}` }),
 			storage: local({

@@ -2,6 +2,21 @@
 
 Coolify serves the public blog at `https://blog.508.dev`. Editors sign in at `https://blog.508.dev/_emdash/admin`. GitHub Pages serves the Hugo archive at `https://blog-old.508.dev`. The bootstrap seed contains all 17 Hugo posts on `main`, including their original slugs, author credits, tags, categories, publication dates, and referenced static images. Existing databases need the explicit catch-up import below. It uses EmDash 1.7.1 on Astro, with drafts, revisions, scheduling, search, and full-text RSS.
 
+## Plan social posts
+
+Save a post and choose [**Plan social posts**](postbox-editor.png) in the editor’s Postbox panel.
+Editors and administrators can share the saved title, excerpt and article link.
+For an already published post this uses the live copy. Sign in to Postbox to
+open the linked idea and adapt the first draft for each channel. Reopening the
+idea preserves your social copy.
+
+Set the same randomly generated `POSTBOX_BRIEF_TOKEN` in both apps’ runtime
+secret stores. Set `POSTBOX_EMDASH_ORIGIN=https://blog.508.dev` and
+`POSTBOX_EMDASH_BRAND_ID` to the target brand ID on Postbox. Postbox fetches
+only explicitly shared briefs via `GET /api/postbox/{id}` with the bearer token.
+The browser goes through the usual Cloudflare Access login with just the article
+ID. See [Postbox setup and review](https://github.com/508-dev/postbox/blob/main/docs/providers.md#emdash-articles).
+
 ## Local development
 
 For occasional contributors, [Markdown submissions](../submissions/README.md) provide
