@@ -27,6 +27,7 @@ export default defineConfig({
 	integrations: [
 		react(),
 		emdash({
+			coEditing: true,
 			fonts: false,
 			plugins: [importer, postbox],
 			authProviders: [authentik(), githubAdmins()],

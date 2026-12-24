@@ -2,6 +2,21 @@
 
 Coolify serves the public blog at `https://blog.508.dev`. Editors sign in at `https://blog.508.dev/_emdash/admin`. GitHub Pages serves the Hugo archive at `https://blog-old.508.dev`. The bootstrap seed contains all 17 Hugo posts on `main`, including their original slugs, author credits, tags, categories, publication dates, and referenced static images. Existing databases need the explicit catch-up import below. It uses EmDash 1.7.1 on Astro, with drafts, revisions, scheduling, search, and full-text RSS.
 
+## Edit a post together
+
+Sign in to EmDash in two browser sessions and open the same draft. After a
+deployment, check that edits appear in both sessions without a reload and
+survive reopening the draft. The standalone Node process hosts the editing
+rooms. The reverse proxy must forward WebSocket upgrades for the room URLs.
+
+API tokens can read saved revisions and update individual fields. They cannot
+join a live editing room. Fetch the latest draft and send its `_rev` with only
+the fields you intend to change. For example, send just `data.excerpt` while
+someone edits the body. Treat the entire body as one field, even when working
+on different paragraphs. Coordinate before changing the same field, since
+pending edits in the room can supersede an API write. On a revision conflict,
+fetch the latest draft and review the changes before retrying.
+
 ## Plan social posts
 
 Save a post and choose [**Plan social posts**](postbox-editor.png) in the editor’s Postbox panel.
