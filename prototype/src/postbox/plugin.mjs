@@ -8,15 +8,15 @@ export function createPlugin({ admin }) {
     admin,
     routes: {
       plan: {
-        permission: "content:edit_any",
+        permission: "content:edit_own",
         methods: ["POST"],
         request: { body: "json", maxBytes: 512 },
-        async handler({ input }) {
+        async handler({ input, user }) {
           if (!process.env.POSTBOX_BRIEF_TOKEN?.trim()) {
             throw PluginRouteError.badRequest("Set up the Postbox connection before sharing a brief.");
           }
-          if (!shareBrief(input?.id)) {
-            throw PluginRouteError.badRequest("Save a title and slug before planning social posts.");
+          if (!shareBrief(input?.id, user)) {
+            throw PluginRouteError.notFound("Choose a saved post you can edit with a title and slug.");
           }
           return { url: "https://postbox.508.dev/?emdash=" + encodeURIComponent(input.id) };
         },

@@ -1,85 +1,89 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { Role, type AuthAdapter, type RoleLevel, type User } from "@emdash-cms/auth";
-import { resolveAccount } from "./account.ts";
+import { after, before, beforeEach, test } from "node:test";
+import { completeInvite, createInviteToken, Role, type RoleLevel } from "@emdash-cms/auth";
+import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
+import type { Database } from "emdash";
+import { runMigrations } from "emdash/db";
+import { createDialect } from "emdash/db/sqlite";
+import { Kysely } from "kysely";
+import { PendingInviteError, resolveAccount } from "./account.ts";
 
-const identity = { id: "authentik-123", email: "editor@508.dev", emailVerified: false, name: "Editor", groups: ["508 Blog Members"] };
+const db = new Kysely<Database>({ dialect: createDialect({ url: ":memory:" }) });
+const adapter = createKyselyAdapter(db);
+const identity = { id: "authentik-123", email: "writer@508.dev", emailVerified: false, name: "Writer", groups: ["508 Blog Members"] };
+const login = (role: RoleLevel = Role.SUBSCRIBER) => resolveAccount(db, identity, role);
 
-function fakeAdapter(initial?: User) {
-	const users = new Map<string, User>();
-	if (initial) users.set(initial.id, initial);
-	const links = new Map<string, string>();
-	const adapter = {
-		async getUserById(id: string) { return users.get(id) ?? null; },
-		async getUserByEmail(email: string) {
-			return [...users.values()].find((user) => user.email === email) ?? null;
-		},
-		async getOAuthAccount(provider: string, subject: string) {
-			const userId = links.get(`${provider}:${subject}`);
-			return userId ? { provider, providerAccountId: subject, userId, createdAt: new Date() } : null;
-		},
-		async getOAuthAccountsByUserId(userId: string) {
-			return [...links.entries()]
-				.filter(([, linkedUserId]) => linkedUserId === userId)
-				.map(([key]) => ({ provider: key.split(":")[0], providerAccountId: key.split(":")[1], userId, createdAt: new Date() }));
-		},
-		async createOAuthAccount({ provider, providerAccountId, userId }: { provider: string; providerAccountId: string; userId: string }) {
-			links.set(`${provider}:${providerAccountId}`, userId);
-			return { provider, providerAccountId, userId, createdAt: new Date() };
-		},
-		async createUser(input: { email: string; name?: string | null; role?: RoleLevel; emailVerified?: boolean }) {
-			const user: User = {
-				id: "new-user", email: input.email, name: input.name ?? null, avatarUrl: null,
-				role: input.role ?? Role.SUBSCRIBER, emailVerified: input.emailVerified ?? false,
-				disabled: false, data: null, createdAt: new Date(), updatedAt: new Date(),
-			};
-			users.set(user.id, user);
-			return user;
-		},
-		async updateUser(id: string, data: Partial<User>) {
-			Object.assign(users.get(id)!, data);
-		},
-	} as unknown as AuthAdapter;
-	return { adapter, users, links };
-}
+before(async () => { await runMigrations(db); });
+beforeEach(async () => {
+	await db.deleteFrom("oauth_accounts").execute();
+	await db.deleteFrom("auth_tokens").execute();
+	await db.deleteFrom("users").execute();
+});
+after(() => db.destroy());
 
-test("trusted 508.dev Authentik identity links an existing email and applies the member role", async () => {
-	const prior: User = {
-		id: "existing-admin", email: identity.email, name: null, avatarUrl: null,
-		role: Role.ADMIN, emailVerified: false, disabled: false, data: null,
-		createdAt: new Date(), updatedAt: new Date(),
-	};
-	const { adapter, links } = fakeAdapter(prior);
-	const user = await resolveAccount(adapter, identity, Role.SUBSCRIBER);
+test("a member matching an existing admin loses administrator privileges", async () => {
+	const prior = await adapter.createUser({ email: identity.email, role: Role.ADMIN });
+	const user = await login();
 	assert.equal(user.id, prior.id);
 	assert.equal(user.role, Role.SUBSCRIBER);
-	assert.equal(links.get("authentik:authentik-123"), prior.id);
+	assert.equal((await adapter.getOAuthAccount("authentik", identity.id))?.userId, prior.id);
 });
 
 test("admin group provisions a new admin and reuses its stable subject on later login", async () => {
-	const { adapter, users } = fakeAdapter();
-	const first = await resolveAccount(adapter, identity, Role.ADMIN);
-	const second = await resolveAccount(adapter, identity, Role.ADMIN);
+	const first = await login(Role.ADMIN);
+	const second = await login(Role.ADMIN);
 	assert.equal(first.id, second.id);
 	assert.equal(first.role, Role.ADMIN);
 	assert.equal(first.emailVerified, false);
-	assert.equal(users.size, 1);
+	assert.equal((await db.selectFrom("users").select("id").execute()).length, 1);
 });
 
 test("disabled EmDash accounts cannot sign in or acquire a new link", async () => {
-	const prior: User = {
-		id: "disabled", email: identity.email, name: null, avatarUrl: null,
-		role: Role.ADMIN, emailVerified: true, disabled: true, data: null,
-		createdAt: new Date(), updatedAt: new Date(),
-	};
-	const { adapter, links } = fakeAdapter(prior);
-	await assert.rejects(resolveAccount(adapter, identity, Role.ADMIN));
-	assert.equal(links.size, 0);
+	const prior = await adapter.createUser({ email: identity.email, role: Role.ADMIN });
+	await adapter.updateUser(prior.id, { disabled: true });
+	await assert.rejects(login(Role.ADMIN), /disabled/);
+	assert.equal(await adapter.getOAuthAccount("authentik", identity.id), null);
 });
 
 test("a second Authentik subject cannot claim the same EmDash email", async () => {
-	const { adapter, links } = fakeAdapter();
-	await resolveAccount(adapter, identity, Role.SUBSCRIBER);
-	await assert.rejects(resolveAccount(adapter, { ...identity, id: "another-subject" }, Role.SUBSCRIBER));
-	assert.equal(links.size, 1);
+	await login();
+	await assert.rejects(resolveAccount(db, { ...identity, id: "another-subject" }, Role.SUBSCRIBER), /already linked/);
+	assert.equal(await adapter.getOAuthAccount("authentik", "another-subject"), null);
+});
+
+for (const role of [Role.SUBSCRIBER, Role.CONTRIBUTOR, Role.AUTHOR, Role.EDITOR] as const) {
+	test(`members keep EmDash role ${role} on first and subsequent logins`, async () => {
+		const invited = await adapter.createUser({ email: identity.email, role, emailVerified: true });
+		for (let i = 0; i < 2; i++) {
+			const user = await login();
+			assert.equal(user.id, invited.id);
+			assert.equal(user.role, role);
+			assert.equal(user.emailVerified, true);
+			assert.equal((await adapter.getUserById(invited.id))?.role, role);
+		}
+	});
+}
+
+test("a pending invitation blocks account creation until accepted, then SSO links the verified author", async () => {
+	const inviter = await adapter.createUser({ email: "editor@508.dev", role: Role.ADMIN });
+	const invite = await createInviteToken({ baseUrl: "https://example.org" }, adapter, "Writer@508.dev", Role.AUTHOR, inviter.id);
+	await assert.rejects(login(), PendingInviteError);
+	assert.equal(await adapter.getUserByEmail(identity.email), null);
+	assert.equal(await adapter.getOAuthAccount("authentik", identity.id), null);
+	const token = new URL(invite.url).searchParams.get("token");
+	assert.ok(token);
+	const accepted = await completeInvite(adapter, token, {});
+	const user = await login();
+	assert.equal(user.id, accepted.id);
+	assert.equal(user.role, Role.AUTHOR);
+	assert.equal(user.emailVerified, true);
+});
+
+test("expired invitations do not grant or block access, and dropping admin membership revokes admin", async () => {
+	const inviter = await adapter.createUser({ email: "editor@508.dev", role: Role.ADMIN });
+	await createInviteToken({ baseUrl: "https://example.org" }, adapter, identity.email, Role.EDITOR, inviter.id);
+	await db.updateTable("auth_tokens").set({ expires_at: new Date(0).toISOString() }).execute();
+	assert.equal((await login()).role, Role.SUBSCRIBER);
+	assert.equal((await login(Role.ADMIN)).role, Role.ADMIN);
+	assert.equal((await login()).role, Role.SUBSCRIBER);
 });
