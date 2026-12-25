@@ -20,10 +20,17 @@ fetch the latest draft and review the changes before retrying.
 ## Plan social posts
 
 Save a post and choose [**Plan social posts**](postbox-editor.png) in the editor’s Postbox panel.
-Editors and administrators can share the saved title, excerpt and article link.
-For an already published post this uses the live copy. Sign in to Postbox to
-open the linked idea and adapt the first draft for each channel. Reopening the
-idea preserves your social copy.
+Authors can share their own posts. Editors and administrators can share any
+post. EmDash checks the account that owns the saved entry, independent of
+the public byline. Postbox receives the saved title, excerpt and link, using
+the live version for an already published article. Sharing creates no approval
+to queue or publish on social channels.
+
+Sign in to Postbox with a separately authorized account to open the linked
+idea. Reopening it preserves your social copy. To match a writer, the private
+brief includes the current owner’s verified email as `authorEmail` when the
+owner is active. If ownership changes, share the article again. Articles shared
+before ownership tracking also need a fresh share for writer access.
 
 Set the same randomly generated `POSTBOX_BRIEF_TOKEN` in both apps’ runtime
 secret stores. Set `POSTBOX_EMDASH_ORIGIN=https://blog.508.dev` and
@@ -101,9 +108,25 @@ Set these runtime environment variables in the destination's secret manager, the
 | `EMDASH_AUTHENTIK_CLIENT_ID` | OAuth2/OIDC client ID |
 | `EMDASH_AUTHENTIK_CLIENT_SECRET` | OAuth2/OIDC client secret |
 | `EMDASH_AUTHENTIK_ADMIN_GROUP` | Optional override; defaults to `authentik Admins`, whose members become EmDash Admins |
-| `EMDASH_AUTHENTIK_MEMBER_GROUP` | Optional override; defaults to `508 Blog Members`, whose members become EmDash Subscribers |
+| `EMDASH_AUTHENTIK_MEMBER_GROUP` | Defaults to `508 Blog Members`, which allows sign-in and gives new accounts the Subscriber role |
 
-Create a dedicated `508 Blog Members` group in Authentik for regular readers, add its intended members, and leave it without Authentik admin roles or superuser status. Keep `EMDASH_SITE_URL=https://blog.508.dev` as the admin origin. Authentik login is unavailable until the issuer and client credentials are set. The first EmDash administrator must already have completed setup with a passkey; SSO cannot claim an uninitialized site. On each successful SSO login, a `@508.dev` email links to an existing EmDash account, otherwise a new account is created. This deployment trusts Authentik's control of those addresses and does not require its `email_verified` claim; ensure Authentik users cannot set their address to someone else's. New EmDash accounts retain the actual `email_verified` value. Group membership sets the EmDash role at each SSO login. Users outside both configured groups are denied; Admin wins when a user belongs to both. Subscriber is read-only; use a different role mapping in code if members should edit posts. Removing a user from an Authentik group takes effect on their next SSO login. Existing EmDash sessions and passkeys remain independent, so revoke those separately when removing access.
+Keep `EMDASH_SITE_URL=https://blog.508.dev` as the admin origin. Set up the
+first EmDash administrator with a passkey before enabling SSO. Authentik
+must control ownership of `@508.dev` addresses. Prevent users from setting
+another person’s address because the first login can link an existing account
+by email even without an `email_verified` claim. Newly provisioned users
+retain the actual verification flag.
+
+Invite contributors, authors and editors through EmDash and add them to
+`508 Blog Members` for SSO. Keep this Authentik group unprivileged. When
+there is a pending invitation, accept it by registering a passkey before
+signing in with 508 SSO. Members keep their assigned editorial role on later
+logins. A new member without an invitation starts as a read-only Subscriber.
+
+The admin group takes precedence. An Admin who loses that group and signs
+in as a member becomes a Subscriber. Users outside both groups cannot sign
+in via Authentik. Existing EmDash sessions and passkeys remain independent,
+so revoke those separately when removing access.
 
 ## GitHub login for 508 administrators
 

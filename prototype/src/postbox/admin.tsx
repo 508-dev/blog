@@ -1,6 +1,15 @@
 import { useState } from "react";
 
-function PostboxPanel({ entry }: { entry: { id: string } }) {
+type Panel = { entry: { id: string; authorId: string | null } };
+
+async function isVisible({ entry }: Panel) {
+  const response = await fetch("/_emdash/api/auth/me", { cache: "no-store" });
+  if (!response.ok) return false;
+  const { data: user } = await response.json();
+  return user?.role >= 40 || (user?.role === 30 && user.id === entry.authorId);
+}
+
+function PostboxPanel({ entry }: Panel) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
@@ -32,7 +41,7 @@ function PostboxPanel({ entry }: { entry: { id: string } }) {
 
   return (
     <div className="space-y-3 text-sm">
-      <p>Share the saved title, excerpt and article link with Postbox. Review each channel there.</p>
+      <p>Share the saved title, excerpt and link. Postbox uses the author’s verified email to match their account.</p>
       <button type="button" className="rounded-lg border px-3 py-2 font-medium" onClick={plan} disabled={busy}>
         {busy ? "Opening Postbox…" : "Plan social posts ↗"}
       </button>
@@ -43,5 +52,5 @@ function PostboxPanel({ entry }: { entry: { id: string } }) {
 }
 
 export const contentEditorPanels = [
-  { id: "social", title: "Postbox", collections: ["posts"], minRole: 40, component: PostboxPanel },
+  { id: "social", title: "Postbox", collections: ["posts"], minRole: 30, isVisible, component: PostboxPanel },
 ];

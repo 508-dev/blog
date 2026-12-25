@@ -1,8 +1,7 @@
 import type { APIRoute } from "astro";
-import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import { OptionsRepository } from "emdash/api/route-utils";
 import * as oidc from "openid-client";
-import { resolveAccount } from "./account";
+import { PendingInviteError, resolveAccount } from "./account";
 import { getAuthentikSettings, getOidcConfig } from "./config";
 import { identityFromClaims, roleForGroups } from "./policy";
 
@@ -56,12 +55,18 @@ export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 		const setup = await new OptionsRepository(locals.emdash.db).get("emdash:setup_complete");
 		if (setup !== true && setup !== "true") throw new Error("EmDash setup is incomplete");
 
-		const adapter = createKyselyAdapter(locals.emdash.db);
-		const user = await resolveAccount(adapter, identity, role);
+		const user = await resolveAccount(locals.emdash.db, identity, role);
 		await session.regenerate();
 		session.set("user", { id: user.id });
 		return redirect("/_emdash/admin");
 	} catch (error) {
+		if (error instanceof PendingInviteError) {
+			const query = new URLSearchParams({
+				error: "authentik_invite_pending",
+				message: "Open your EmDash invitation and register a passkey first. You can then sign in with 508 SSO.",
+			});
+			return redirect(`/_emdash/admin/login?${query}`);
+		}
 		console.warn("Authentik callback failed", error instanceof Error ? error.name : "UnknownError");
 		return redirect("/_emdash/admin/login?error=authentik_failed");
 	}
