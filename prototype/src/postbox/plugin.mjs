@@ -1,11 +1,26 @@
 import { definePlugin, PluginRouteError } from "emdash";
-import { shareBrief } from "./brief.mjs";
+import { shareBrief, sharedBrief } from "./brief.mjs";
+import { notifyPublished } from "./published.mjs";
 
 export function createPlugin({ admin }) {
   return definePlugin({
     id: "postbox",
-    version: "1.0.0",
+    version: "1.1.0",
+    capabilities: ["content:read"],
     admin,
+    hooks: {
+      // EmDash fires this after both editor publication and the scheduler sweep.
+      async "content:afterPublish"({ collection, content }) {
+        if (collection !== "posts" || !process.env.POSTBOX_ORIGIN ||
+            !process.env.POSTBOX_EMDASH_WEBHOOK_TOKEN) return;
+        try {
+          const brief = sharedBrief(content.id);
+          if (brief?.live) void notifyPublished(brief.id);
+        } catch {
+          console.warn("[postbox] Could not check the shared article. Postbox will poll again.");
+        }
+      },
+    },
     routes: {
       plan: {
         permission: "content:edit_own",
