@@ -39,6 +39,52 @@ only explicitly shared briefs via `GET /api/postbox/{id}` with the bearer token.
 The browser goes through the usual Cloudflare Access login with just the article
 ID. See [Postbox setup and review](https://github.com/508-dev/postbox/blob/main/docs/providers.md#emdash-articles).
 
+### Notify Postbox when a shared article goes live
+
+EmDash calls `content:afterPublish` for manual publication and when the scheduler
+publishes a due article. A saved draft or a future schedule sends nothing.
+The plugin checks that the post is live and still shared with Postbox, then
+sends one HTTPS `POST /api/v1/emdash/published` with JSON `{"id":"<entry id>"}`.
+The request has a two-second deadline, follows no redirects and never delays
+publication waiting for a response. Postbox returns `202` for an accepted
+notification. This only asks Postbox to check the article now.
+
+Postbox still checks the authenticated brief, URL, public visibility and
+explicit approval for each channel. Its 60-second poll recovers missed
+notifications and delayed public visibility. EmDash does not retry or contact
+Buffer. A failed notification cannot undo publication.
+
+#### Rollout
+
+1. Deploy the receiver in Postbox first. Set `POSTBOX_EMDASH_WEBHOOK_TOKEN`
+   to the same dedicated random secret (at least 32 random bytes) in **both**
+   apps' server runtime environments. Keep `POSTBOX_BRIEF_TOKEN` separate for
+   the existing Postbox → EmDash reads. Keep all credentials out of builds,
+   browser code, URLs and logs.
+2. On 508, Cloudflare Access protects the webhook. Configure a [path-specific
+   application](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/)
+   for `postbox.508.dev/api/v1/emdash/published` with a **Service Auth** policy
+   allowing only a dedicated [service token](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/).
+   Keep the rest of Postbox behind its existing policies. Preserve the
+   `Authorization: Bearer` header for Postbox.
+3. Set `POSTBOX_CF_ACCESS_CLIENT_ID` and `POSTBOX_CF_ACCESS_CLIENT_SECRET`
+   on **EmDash only**. The sender supplies `CF-Access-Client-Id` and
+   `CF-Access-Client-Secret` on each request. Omit both only on installations
+   without Access. A partial pair disables sending.
+4. Set `POSTBOX_ORIGIN=https://postbox.508.dev` on EmDash (HTTPS origin only,
+   no path or trailing slash) and restart the app. This setting controls
+   server notifications only. Leave the existing editor link unchanged.
+5. From the EmDash server, probe the exact path with an empty JSON object,
+   the Access headers and **no bearer**. Expect Postbox's authentication
+   rejection. A redirect to Access, a login page or an Access denial means
+   the request did not reach Postbox. Never use a real article to test routing.
+   Verify `202` with a disposable article in an isolated fixture and a fake
+   delivery provider. Run `corepack pnpm test` from `prototype/` for the
+   sender's manual publication, scheduler and failure tests.
+
+To disable notifications, unset `POSTBOX_ORIGIN` and restart EmDash. Keep the
+brief connection and the Postbox poll running.
+
 ## Local development
 
 For occasional contributors, [Markdown submissions](../submissions/README.md) provide

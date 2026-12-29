@@ -59,19 +59,25 @@ export function readBrief(request, id, database = process.env.DATABASE_PATH || "
     return new Response(null, { status: 401, headers });
   }
   const missing = () => new Response(null, { status: 404, headers });
-  if (!validId(id)) return missing();
+  const brief = sharedBrief(id, database);
+  return brief ? Response.json(brief, { headers }) : missing();
+}
+
+// The hook and the authenticated read endpoint use the same opt-in and owner checks.
+export function sharedBrief(id, database = process.env.DATABASE_PATH || "data.db") {
+  if (!validId(id)) return;
   const db = new DatabaseSync(database, { readOnly: true });
   try {
     const saved = db.prepare("SELECT value FROM options WHERE name = ?").get(key(id));
-    if (!saved) return missing();
+    if (!saved) return;
     const post = article(db, id);
-    if (!post) return missing();
+    if (!post) return;
     const { title, summary, url, authorId } = JSON.parse(saved.value);
-    if (!post.live && !url) return missing();
+    if (!post.live && !url) return;
     // Ownership transfers require a fresh share. Legacy snapshots have no writer grant.
-    if (authorId !== undefined && authorId !== post.authorId) return missing();
+    if (authorId !== undefined && authorId !== post.authorId) return;
     const authorEmail = authorId ? post.authorEmail : undefined;
-    return Response.json({ id, title, summary, url: post.live ? post.url : url, live: post.live, authorEmail }, { headers });
+    return { id, title, summary, url: post.live ? post.url : url, live: post.live, authorEmail };
   } finally {
     db.close();
   }
